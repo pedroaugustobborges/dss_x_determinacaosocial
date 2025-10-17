@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mapa Conceitual: Determinantes vs. Determinação Social da Saúde</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* slate-100 */
+            color: #1e293b; /* slate-800 */
+        }
+        .concept-map-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+            gap: 2rem;
+        }
+        .main-title {
+            background: linear-gradient(135deg, #1e3a8a, #3b82f6);
+            color: white;
+            padding: 1rem 2rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            text-align: center;
+        }
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+            width: 100%;
+            max-width: 1400px;
+        }
+        @media (min-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .concept-card {
+            background-color: white;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            border-left: 5px solid;
+            display: flex;
+            flex-direction: column;
+        }
+        .card-determinants { border-color: #3b82f6; }
+        .card-determination { border-color: #ef4444; }
+
+        .card-title {
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+        .card-subtitle {
+            font-weight: 500;
+            color: #475569;
+            margin-bottom: 1rem;
+        }
+        .card-body-text {
+            font-size: 0.875rem;
+            color: #334155;
+            line-height: 1.6;
+            flex-grow: 1;
+        }
+
+        /* Dahlgren & Whitehead Model Visualization */
+        .rainbow-model {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 360px; /* MODIFICADO: Aumentado para dar mais espaço vertical */
+            margin-top: 1.5rem;
+            flex-grow: 1;
+        }
+        .rainbow-layer {
+            position: absolute;
+            border-radius: 50%;
+            border: 2px dashed rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .rainbow-layer:hover {
+            transform: scale(1.02);
+            border-style: solid;
+        }
+        .layer-5 { width: 320px; height: 320px; background-color: rgba(59, 130, 246, 0.1); }
+        .layer-4 { width: 260px; height: 260px; background-color: rgba(59, 130, 246, 0.2); }
+        .layer-3 { width: 200px; height: 200px; background-color: rgba(59, 130, 246, 0.3); }
+        .layer-2 { width: 140px; height: 140px; background-color: rgba(59, 130, 246, 0.4); }
+        .layer-1 { width: 80px; height: 80px; background-color: rgba(59, 130, 246, 0.5); }
+        
+        .layer-text {
+            font-size: 0.75rem;
+            font-weight: 500;
+            text-align: center;
+            position: absolute;
+            /* MODIFICADO: Ajustes para melhor espaçamento */
+            width: 100%;
+            padding: 0 0.75rem;
+            box-sizing: border-box; 
+        }
+
+        /* MODIFICADO: Bloco de posicionamento dos textos para evitar sobreposição */
+        .layer-5 .layer-text { top: 1rem; }                  /* Texto no topo do anel externo */
+        .layer-4 .layer-text { bottom: 1rem; }               /* Texto na base do segundo anel */
+        .layer-3 .layer-text { top: 1rem; }                  /* Texto no topo do terceiro anel */
+        .layer-2 .layer-text { bottom: 1rem; }               /* Texto na base do quarto anel */
+        .layer-1 .layer-text { top: 50%; transform: translateY(-50%); } /* Texto centralizado no núcleo */
+
+        /* Social Determination Model Visualization */
+        .determination-model {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            flex-grow: 1;
+            justify-content: center;
+        }
+        .level {
+            position: relative;
+            background-color: rgba(239, 68, 68, 0.1);
+            border: 2px solid rgba(239, 68, 68, 0.5);
+            padding: 1rem;
+            border-radius: 0.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .level:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+        .level-title { font-weight: 700; color: #b91c1c; }
+        .level-items { font-size: 0.875rem; color: #44403c; margin-top: 0.5rem; }
+        .arrow-down {
+            text-align: center;
+            font-size: 2rem;
+            color: #ef4444;
+            line-height: 1;
+        }
+        
+        .interactive-word {
+            cursor: pointer;
+            font-weight: 600;
+            color: #b91c1c;
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 3px;
+        }
+        .interactive-word:hover {
+            color: #ef4444;
+            text-decoration: none;
+        }
+
+        /* Comparison Section */
+        .comparison-card {
+            background-color: #e0f2fe;
+            border: 2px solid #0284c7;
+            grid-column: 1 / -1;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+        @media (min-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+        .comparison-item {
+            background-color: white;
+            padding: 1rem;
+            border-radius: 0.5rem;
+        }
+        .comparison-title {
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: #1e3a8a;
+        }
+        .comparison-text {
+            font-size: 0.875rem;
+        }
+        .comparison-text strong {
+            color: #ef4444; /* Cor da Determinação */
+        }
+        .comparison-text .dss-strong {
+            color: #3b82f6; /* Cor dos DSS */
+        }
+
+        /* Modal for details */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 100;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background-color: #fff;
+            margin: auto;
+            padding: 2rem;
+            border-radius: 0.75rem;
+            width: 90%;
+            max-width: 600px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            animation: slide-up 0.3s ease-out;
+        }
+        @keyframes slide-up {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 1rem;
+            margin-bottom: 1rem;
+        }
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        .close-button {
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: pointer;
+            color: #64748b;
+        }
+        .close-button:hover {
+            color: #1e293b;
+        }
+        .modal-body {
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+        .modal-body ul {
+            list-style: disc;
+            margin-top: 1rem;
+            padding-left: 1.25rem;
+        }
+        .modal-body li {
+            margin-bottom: 0.5rem;
+        }
+        .modal-body strong {
+            color: #1e293b;
+        }
+        .modal-body p {
+            margin-bottom: 0.75rem;
+        }
+    </style>
+</head>
+<body class="bg-slate-100">
+
+    <div class="concept-map-container">
+        <header class="main-title">
+            <h1 class="text-3xl font-bold">Determinantes Sociais de Saúde (DSS) vs. Determinação Social da Saúde</h1>
+            <p class="mt-2 text-lg">Um Mapa Conceitual Crítico Baseado no Artigo de Referência</p>
+        </header>
+
+        <div class="content-grid">
+            <div class="concept-card card-determinants" onclick="showModal('determinants')">
+                <h2 class="card-title text-2xl text-blue-700">Determinantes Sociais da Saúde (DSS)</h2>
+                <p class="card-subtitle">Abordagem dos fatores de risco em camadas de influência (Dahlgren & Whitehead).</p>
+                <p class="card-body-text">Foca nos "fatores" que influenciam o estado de saúde. É um modelo de multicausalidade, onde diferentes níveis de organização impactam a saúde. A intervenção é focada em modificar ou mitigar os fatores de risco identificados. O artigo de referência critica esta abordagem por seguir uma "lógica dos fatores determinantes", que pode ser fragmentária e não explicar a <em>origem</em> (a <em>geração</em>) da distribuição desigual desses fatores na sociedade.</p>
+                
+                <div class="rainbow-model">
+                    <div class="rainbow-layer layer-5" onclick="event.stopPropagation(); showModal('layer5')">
+                        <span class="layer-text">Condições socioeconômicas, culturais e ambientais gerais</span>
+                    </div>
+                    <div class="rainbow-layer layer-4" onclick="event.stopPropagation(); showModal('layer4')">
+                        <span class="layer-text">Condições de vida e de trabalho</span>
+                    </div>
+                    <div class="rainbow-layer layer-3" onclick="event.stopPropagation(); showModal('layer3')">
+                        <span class="layer-text">Redes sociais e comunitárias</span>
+                    </div>
+                    <div class="rainbow-layer layer-2" onclick="event.stopPropagation(); showModal('layer2')">
+                         <span class="layer-text">Estilo de vida</span>
+                    </div>
+                    <div class="rainbow-layer layer-1" onclick="event.stopPropagation(); showModal('layer1')">
+                        <span class="layer-text">Fatores individuais</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="concept-card card-determination" onclick="showModal('determination')">
+                <h2 class="card-title text-2xl text-red-700">Determinação Social da Saúde</h2>
+                <p class="card-subtitle">Abordagem crítica sobre o processo de geração de iniquidades (Medicina Social Latino-Americana).</p>
+                <p class="card-body-text">Analisa o <strong>"processo"</strong> pelo qual as desigualdades sociais se manifestam em saúde. Baseada no <strong>materialismo histórico-dialético</strong>, questiona <em>por que</em> certos grupos (classes sociais) estão sistematicamente expostos a piores condições. A intervenção busca a <strong>transformação das estruturas sociais</strong> que geram a iniquidade, vendo a saúde como um campo de <em>práxis</em> (teoria e ação).</p>
+
+                <div class="determination-model">
+                    <div class="level" onclick="event.stopPropagation(); showModal('level-structural')">
+                        <div class="level-title">Nível Estrutural (Geral)</div>
+                        <div class="level-items">
+                            <span class="interactive-word" onclick="event.stopPropagation(); showModal('modo-producao')">Modo de produção</span>, 
+                            <span class="interactive-word" onclick="event.stopPropagation(); showModal('classes-sociais')">Classes sociais</span>, 
+                            <span class="interactive-word" onclick="event.stopPropagation(); showModal('modelo-estado')">Modelo de Estado</span>, 
+                            Cultura, Etnia, Gênero.
+                        </div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                     <div class="level" onclick="event.stopPropagation(); showModal('level-particular')">
+                        <div class="level-title">Nível Particular (Grupal)</div>
+                        <div class="level-items">Condições de vida e trabalho (Mediação), Acesso a serviços, Coesão social, Habitação.</div>
+                    </div>
+                    <div class="arrow-down">↓</div>
+                    <div class="level" onclick="event.stopPropagation(); showModal('level-singular')">
+                        <div class="level-title">Nível Singular (Individual)</div>
+                        <div class="level-items">Estilo de vida (visto como condicionado), Biologia, Genética (Expressão final do processo).</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="concept-card comparison-card">
+                <h2 class="card-title text-2xl text-sky-800">Quadro Comparativo: As Diferenças Essenciais</h2>
+                <div class="comparison-grid">
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">Origem Teórica</h3>
+                        <p class="comparison-text"><strong class="dss-strong">DSS:</strong> Epidemiologia tradicional, Saúde Pública (visão anglo-saxã).</p>
+                        <p class="comparison-text"><strong>Determinação:</strong> Medicina Social Latino-Americana, Materialismo Histórico.</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">Foco Principal</h3>
+                        <p class="comparison-text"><strong class="dss-strong">DSS:</strong> Nos <strong>Fatores</strong> de risco e suas associações (O quê?).</p>
+                        <p class="comparison-text"><strong>Determinação:</strong> No <strong>Processo</strong> gerador das desigualdades (O porquê?).</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">Visão da Sociedade</h3>
+                        <p class="comparison-text"><strong class="dss-strong">DSS:</strong> Estratificada em camadas de influência (Dahlgren & Whitehead).</p>
+                        <p class="comparison-text"><strong>Determinação:</strong> Dividida em classes sociais com base no modo de produção.</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">Proposta de Intervenção</h3>
+                        <p class="comparison-text"><strong class="dss-strong">DSS:</strong> Políticas públicas para mitigar fatores de risco e promover equidade.</p>
+                        <p class="comparison-text"><strong>Determinação:</strong> Transformação radical das estruturas (práxis) para alcançar a justiça social.</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">Base Filosófica</h3>
+                        <p class="comparison-text"><strong class="dss-strong">DSS:</strong> Empirismo, Positivismo (lógica de fatores).</p>
+                        <p class="comparison-text"><strong>Determinação:</strong> Materialismo Histórico-Dialético (lógica processual).</p>
+                    </div>
+                    <div class="comparison-item">
+                        <h3 class="comparison-title">Relação Causa-Efeito</h3>
+                        <p class="comparison-text"><strong class="dss-strong">DSS:</strong> Multicausalidade, rede de causas (visão fragmentada).</p>
+                        <p class="comparison-text"><strong>Determinação:</strong> Relação dialética entre níveis (Geral, Particular, Singular), buscando a totalidade.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="infoModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle" class="modal-title">Detalhes</h2>
+                <span class="close-button" onclick="closeModal()">&times;</span>
+            </div>
+            <div id="modalBody" class="modal-body">
+                <p>Informação detalhada aqui.</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('infoModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalBody = document.getElementById('modalBody');
+
+        // Conteúdo do modal. Garantido que todo texto em negrito usa <strong>
+        const modalContent = {
+            determinants: {
+                title: 'Determinantes Sociais da Saúde (DSS)',
+                body: `<p>Esta abordagem, popularizada por Dahlgren e Whitehead, organiza os "fatores" que influenciam a saúde em camadas. A ideia central é que a saúde é produto de múltiplas influências.</p>
+                        <p><strong>Crítica (baseada no artigo):</strong> O artigo de referência aponta que esta é uma <strong>"lógica dos fatores determinantes"</strong>. Ela é criticada por ser, muitas vezes, positivista e fragmentária: lista os fatores (moradia, renda, escolaridade) mas não explica <em>como</em> e <em>por que</em> eles são distribuídos de forma desigual. Ela responde "o quê", mas não "o porquê" da iniquidade.</p>
+                        <ul>
+                            <li><strong>Vantagem:</strong> É um modelo didático, útil para organizar políticas públicas intersetoriais.</li>
+                            <li><strong>Desvantagem (segundo a crítica):</strong> Pode levar a intervenções focadas em "mitigar" fatores isolados, sem questionar a estrutura social que os gera.</li>
+                        </ul>`
+            },
+            layer1: {
+                title: 'Camada 1: Fatores Individuais',
+                body: '<p>Inclui idade, sexo e fatores genéticos/hereditários. São características intrínsecas ao indivíduo, sobre as quais há pouco ou nenhum controle. Na abordagem da Determinação, isso seria parte do "Nível Singular", visto como a expressão final de processos sociais, e não a causa primária.</p>'
+            },
+            layer2: {
+                title: 'Camada 2: Estilos de Vida dos Indivíduos',
+                body: '<p>Refere-se a comportamentos (alimentação, atividade física, tabagismo). A crítica da Determinação Social é que esses "estilos" não são "escolhas" livres, mas sim condicionados pela classe social e pelas condições materiais de vida (Nível Particular).</p>'
+            },
+            layer3: {
+                title: 'Camada 3: Redes Comunitárias e Sociais',
+                body: '<p>Engloba o apoio social vindo da família, amigos e comunidade. Redes de apoio fortes são um fator de proteção à saúde. A Determinação Social analisaria como o modo de produção capitalista pode fragmentar essas redes (ex: através da urbanização desordenada ou da competição).</p>'
+            },
+            layer4: {
+                title: 'Camada 4: Condições de Vida e de Trabalho',
+                body: `<p>Uma camada crucial que inclui:</p>
+                        <ul>
+                            <li>Acesso à educação e serviços de saúde.</li>
+                            <li>Ambiente de trabalho (segurança, estresse).</li>
+                            <li>Desemprego.</li>
+                            <li>Acesso a água, saneamento e habitação adequada.</li>
+                        </ul>
+                        <p>Para a Determinação Social, estes não são apenas "fatores", mas a <strong>materialização</strong> das relações de classe no Nível Particular.</p>`
+            },
+            layer5: {
+                title: 'Camada 5: Condições Socioeconômicas, Culturais e Ambientais',
+                body: '<p>É a camada mais externa. Inclui políticas macroeconômicas, mercado de trabalho, leis, cultura. A abordagem da Determinação Social situa aqui o <strong>Nível Estrutural (Geral)</strong>, mas o define de forma mais precisa: não são apenas "condições", mas o <strong>Modo de Produção</strong> e as <strong>Relações Sociais</strong> que definem todas as outras camadas.</p>'
+            },
+            determination: {
+                title: 'Determinação Social da Saúde',
+                body: `<p>Originada na Medicina Social Latino-Americana, esta corrente busca <strong>"superar a lógica dos fatores determinantes"</strong>. Ela é fundada no <strong>materialismo histórico-dialético</strong>.</p>
+                        <p>Não se pergunta "quais fatores" causam a doença, mas sim "qual é o <strong>processo social</strong> que gera a saúde e a doença" de forma desigual entre as classes.</p>
+                        <ul>
+                            <li><strong>Conceito-chave:</strong> A saúde é um produto da "produção social do humano". A forma como uma sociedade produz sua existência (modo de produção) determina o perfil de saúde/doença.</li>
+                            <li><strong>Foco:</strong> A análise se concentra na totalidade, entendendo como o nível Geral (estrutura econômica) determina o Particular (condições de vida dos grupos/classes) e se expressa no Singular (corpo do indivíduo).</li>
+                            <li><strong>Objetivo:</strong> A práxis – a ação política transformadora da estrutura social, e não apenas a mitigação de fatores de risco.</li>
+                        </ul>`
+            },
+            'level-structural': {
+                title: 'Nível Estrutural (Geral)',
+                body: '<p>É o nível macro, onde se definem as estruturas de poder e a organização da sociedade. É a "raiz" do processo. Inclui o <strong>Modo de Produção</strong> (ex: capitalismo), a divisão em <strong>Classes Sociais</strong>, e o <strong>Modelo de Estado</strong>. Este nível determina como os recursos, o poder e os riscos são distribuídos na sociedade.</p><p>Como diz o artigo, a compreensão da determinação da saúde "se faz pela análise do modo de produção [...] e das relações sociais estabelecidas".</p>'
+            },
+            'level-particular': {
+                title: 'Nível Particular (Grupal)',
+                body: '<p>Este é o nível da <strong>mediação</strong>, onde as determinações gerais (do Nível Estrutural) se expressam na vida dos diferentes grupos e classes sociais. Refere-se às condições concretas de vida e trabalho (moradia, saneamento, trabalho, lazer) de uma determinada classe. É aqui que os DSS (como os da Camada 4) são <em>gerados</em> e distribuídos desigualmente.</p>'
+            },
+            'level-singular': {
+                title: 'Nível Singular (Individual)',
+                body: '<p>É a <strong>expressão final</strong> do processo nos corpos dos indivíduos. As características biológicas, a carga genética e o "estilo de vida" (comportamento) são vistos como a síntese das determinações dos níveis anteriores. O perfil de adoecimento de uma pessoa é a manifestação final de sua inserção na estrutura social.</p>'
+            },
+            'modo-producao': {
+                title: 'Modo de Produção',
+                body: '<p>Refere-se à forma como a sociedade organiza a produção de sua existência (bens, serviços, a própria vida). No capitalismo, baseia-se na propriedade privada dos meios de produção e na exploração do trabalho para gerar lucro.</p><p><strong>Exemplo e Relação com a Saúde:</strong> A necessidade de lucro pode levar a condições de trabalho inseguras (adoecimento do trabalhador), poluição ambiental (doenças respiratórias na comunidade) ou produção de alimentos ultraprocessados (doenças crônicas). A "Determinação" defende que este é o ponto de partida para entender a saúde coletiva.</p>'
+            },
+            'classes-sociais': {
+                title: 'Classes Sociais',
+                body: '<p>Grupos definidos por sua posição nas <strong>relações sociais</strong> de produção. Simplificando, no capitalismo: a classe que detém os meios de produção (burguesia) e a classe que vende sua força de trabalho (proletariado).</p><p><strong>Exemplo e Relação com a Saúde:</strong> A classe social determina o acesso (ou falta de) a moradia digna, educação, lazer e serviços de saúde. Ela define a exposição a riscos (ex: um operário da construção civil vs. um executivo de banco). A "Determinação" vê a luta de classes como central para a saúde.</p>'
+            },
+            'modelo-estado': {
+                title: 'Modelo de Estado',
+                body: '<p>Refere-se ao papel do governo na regulação da economia e na provisão de políticas sociais. Pode ser um Estado de Bem-Estar Social (com forte investimento público em saúde, educação) ou um Estado Neoliberal (focado no mercado, privatizações, cortes de gastos sociais).</p><p><strong>Exemplo e Relação com a Saúde:</strong> Um modelo de Estado neoliberal que corta fundos do SUS (Sistema Único de Saúde) está <em>determinando</em> piores condições de saúde para a população que depende desse serviço, materializando as prioridades do modo de produção.</p>'
+            }
+        };
+
+        function showModal(contentKey) {
+            if (modalContent[contentKey]) {
+                modalTitle.innerText = modalContent[contentKey].title;
+                modalBody.innerHTML = modalContent[contentKey].body;
+                modal.style.display = 'flex';
+            }
+        }
+
+        function closeModal() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+
+</body>
+</html>
